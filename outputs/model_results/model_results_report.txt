@@ -1,0 +1,97 @@
+Nested feature-panel and model-selection report
+===============================================
+
+Method
+------
+Three candidate feature panels were declared in source code before resampling: raw18, raw_normalized36, and full44.
+Feature panel, model family, and hyperparameters were selected only within 4-fold inner CV.
+Primary performance is the mean +/- SD of complete OOF metrics from 3 repeated 5-fold outer CV.
+Averaged OOF predictions are secondary summaries used for regression, agreement, and fixed-prediction bootstrap analyses.
+
+Primary performance
+-------------------
+R2=0.7174 +/- 0.0115; MAE=4.2767 +/- 0.0745 g/L; RMSE=5.1900 +/- 0.1053 g/L.
+Averaged OOF: R2=0.7266; MAE=4.1990 g/L; RMSE=5.1054 g/L.
+Mean baseline: R2=-0.0029; MAE=7.9028 g/L; RMSE=9.7784 g/L.
+
+Outer-fit metric distribution (n=15 primary outer fits)
+---------------------------------------------------------------------
+Per-outer-fit values are pooled OOF metrics computed within each fold; the distribution describes between-outer-fit variability.
+R2: mean=0.7119 SD=0.0529; min=0.5977, median=0.7007, max=0.7946; 2.5-97.5 pct=0.6179-0.7910.
+MAE: mean=4.2767 SD=0.3927; min=3.8022, median=4.1947, max=5.1917; 2.5-97.5 pct=3.8110-5.0140.
+RMSE: mean=5.1723 SD=0.4515; min=4.6454, median=4.9947, max=6.3738; 2.5-97.5 pct=4.6515-6.1076.
+The full per-workflow distribution is in metric_distribution_summary.csv; per-fit values are in fold_metrics.csv.
+
+Between-outer-fit bootstrap (95% CI of the mean)
+--------------------------------------------------
+Bootstrap over the 15 observed outer-fit metrics (2000 resamples), nested-selection workflow:
+R2 0.6850 to 0.7373 (median 0.7119); MAE 4.0979 to 4.4725 g/L; RMSE 4.9686 to 5.4127 g/L.
+
+Model-family results with inner-CV feature-panel selection
+----------------------------------------------------------
+     workflow  repeat_mean_r2  repeat_sd_r2  repeat_mean_mae  repeat_sd_mae  repeat_mean_rmse  repeat_sd_rmse  averaged_oof_r2  averaged_oof_mae  averaged_oof_rmse
+BayesianRidge        0.718298      0.023922         4.243839       0.152563          5.179437        0.219632         0.726495          4.173965           5.106580
+   ElasticNet        0.715103      0.009555         4.274119       0.090244          5.211363        0.087149         0.723451          4.213425           5.134923
+        Ridge        0.713393      0.003612         4.274584       0.062576          5.227392        0.032982         0.723213          4.202267           5.137132
+    PCR_Ridge        0.708037      0.040588         4.272036       0.158861          5.267760        0.362679         0.722768          4.224826           5.141251
+         PLSR        0.677979      0.059939         4.388851       0.214948          5.525471        0.507978         0.700725          4.295424           5.341743
+
+Primary model-selection frequency
+---------------------------------
+selected_model  selected_times
+    ElasticNet               6
+     PCR_Ridge               7
+          PLSR               1
+         Ridge               1
+
+Primary feature-panel selection frequency
+-----------------------------------------
+  selected_panel  selected_times
+          full44              14
+raw_normalized36               1
+
+Primary model-panel selection frequency
+---------------------------------------
+selected_model   selected_panel  selected_times
+    ElasticNet           full44               5
+    ElasticNet raw_normalized36               1
+     PCR_Ridge           full44               7
+          PLSR           full44               1
+         Ridge           full44               1
+
+Effective complexity of primary outer fits
+------------------------------------------
+selected_model   selected_panel     complexity_label  selected_times  mean_effective_complexity  min_effective_complexity  max_effective_complexity
+    ElasticNet           full44 nonzero coefficients               5                  34.800000                      26.0                      41.0
+    ElasticNet raw_normalized36 nonzero coefficients               1                  25.000000                      25.0                      25.0
+     PCR_Ridge           full44       PCA components               7                  17.428571                      12.0                      20.0
+          PLSR           full44       PLS components               1                  10.000000                      10.0                      10.0
+         Ridge           full44   input coefficients               1                  44.000000                      44.0                      44.0
+
+Averaged OOF regression and agreement
+-------------------------------------
+Regression: predicted Hb = 0.7419 x reference Hb + 35.7020; r=0.8528; p=6.35e-38.
+Bland-Altman bias=0.1825 g/L; 95% limits of agreement=-9.8564 to 10.2214 g/L; proportional-bias slope=-0.1501; p=0.00298.
+Subject bootstrap intervals conditional on fixed averaged OOF predictions: R2 0.6325 to 0.7895; MAE 3.7189 to 4.7041 g/L; RMSE 4.5763 to 5.6254 g/L.
+
+Deployment refitting bootstrap
+------------------------------
+Method: the deployed pipeline (model=Ridge, panel=full44, hyperparameters fixed by inner CV) was refitted on 500 subject-bootstrap resamples and scored on the subjects absent from each resample (out-of-bag). This captures refitting and resampling uncertainty for the fixed deployment specification only; it does not include the model/panel selection step.
+R2 0.5317 to 0.7987 (median 0.6953); MAE 3.5821 to 5.2313 g/L; RMSE 4.4449 to 6.3376 g/L.
+
+Permutation-importance interpretation
+-------------------------------------
+Permutation is applied to raw wavelength inputs before feature generation, so all dependent engineered features change coherently.
+Wavelength and grouped-band importance describe predictive dependence, not independent physiological or causal effects.
+
+Methodological notes
+--------------------
+1. Feature engineering: the OD_* and Hb_visible_OD_minus_NIR features are log-ratio transforms of the uncalibrated channel responses (arbitrary units), not true optical density or absorbance. The mean-normalized features (normMeanR_*) are linearly dependent within each sample (the 18 values sum to a constant), so the 44 engineered features overstate the number of independent dimensions; regularized and dimension-reducing estimators used here remain compatible with this redundancy.
+2. Model and panel selection stability: selection was restricted to inner CV, but the inner-CV winner was not stable across the 15 primary outer fits. For example, BayesianRidge was never selected although its mean out-of-fold metrics were the best, and the full-data deployment search selected Ridge. This reflects finite-sample selection noise and is reported descriptively; the primary metrics already account for the full selection procedure because every outer prediction was produced by a model chosen without that fold's targets.
+3. Generalization scope: results come from a single 130-participant dataset measured with one AS7265x prototype. No independent or external validation cohort is available; the reported performance is internal cross-validation and may not transfer to other devices, sites, populations, operators, or measurement conditions.
+4. Clinical interpretation: the Bland-Altman 95% limits of agreement of -9.8564 to 10.2214 g/L are wider than commonly cited clinical acceptability targets (often +/-5 to +/-8 g/L for point-of-care devices); clinical suitability should be judged against a pre-specified acceptable agreement limit and an independent evaluation.
+
+Full-data deployment fit
+------------------------
+Inner-CV selected model=Ridge; feature panel=full44; parameters={'model__alpha': 1.0}; training re-substitution RMSE=4.3828 g/L.
+Training re-substitution metrics are not estimates of generalization performance.

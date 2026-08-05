@@ -1,0 +1,75 @@
+02_model_prediction FOLDER GUIDE
+================================
+
+Programs
+--------
+run_all.py
+  One-click workflow: data audit -> frame-sequence analysis -> complete nested
+  model analysis. When the restricted raw data (data/Raw_Data/, data/
+  information.xlsx) are absent (public mode), the audit and sequence steps are
+  skipped with a notice and the committed outputs are used; the core modelling
+  step always runs from data/model_input_samples.csv.
+
+model_prediction.py
+  Jointly selects one of three prespecified feature panels, one of five model
+  families, and model hyperparameters within inner CV. Outer CV evaluates the
+  complete selection procedure. It exports OOF results, agreement analyses,
+  coherent input-level permutation importance, and a full deployment pipeline.
+
+predict_hb.py
+  Loads the deployment pipeline and predicts Hb from a CSV containing the 18
+  named wavelength columns.
+
+analyze_60frame_sequence.py
+  Validates and analyzes every raw frame sequence. It reports CV, start-end
+  change, lag-1 autocorrelation, approximate effective frame count, robust
+  outliers, duplicated frames, raw-mean reconciliation, and aggregation
+  sensitivity. Frame count is configurable and handled dynamically. Requires
+  the restricted raw data; run_all.py skips it in public mode.
+
+data/audit_raw_data.py
+  Audits raw files, required columns, numeric values, positive spectra, one-to-one
+  IDs, frame counts, spectral means, temperature means, and reference Hb values.
+  Model-data and temperature-QC statuses are reported separately. Requires the
+  restricted raw data; run_all.py skips it in public mode.
+
+make_group_spectra.py
+  Generates the Hb-group mean-spectra figure (Supplementary Fig. S1) from the
+  public data/model_input_samples.csv (always runs) and the first-20 vs
+  last-20-frame drift statistics (only when the restricted raw frames are
+  present; skipped with a notice in public mode). Outputs to
+  outputs/sequence_quality/.
+
+hb_model/features.py
+  Importable and serializable feature definitions and the scikit-learn feature
+  transformer used by both training and deployment prediction.
+
+hb_model/estimators.py
+  Importable dimension-safe PCA and PLS estimators for portable joblib models.
+
+Data
+----
+data/model_input_samples.csv  (PUBLIC)
+  Subject-level input with ID, 18 wavelength channel-response means in arbitrary
+  units, Body_temp, and reference val. Values are not absolute reflectance.
+  The only file needed to reproduce the core modelling results.
+
+data/Raw_Data/  (RESTRICTED - private folder 00_restricted_data/)
+  One CSV per participant, containing 60 rows of 18 wavelength channel-response
+  signals in arbitrary units and Body_temp. Available from the authors on
+  request under the ethics approval.
+
+data/information.xlsx  (RESTRICTED - private folder 00_restricted_data/)
+  Participant variables and reference Hb. Available from the authors on request.
+
+Outputs
+-------
+outputs/model_results/
+  Formal nested model-analysis outputs and deployment model.
+
+outputs/sequence_quality/
+  Formal raw-frame stability and aggregation-sensitivity outputs.
+
+See OUTPUTS_GUIDE.txt for the meaning of every generated file.
+See readme.txt for a Chinese and English overview, run order, environment,
+and cautions.

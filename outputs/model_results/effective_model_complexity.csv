@@ -1,0 +1,6 @@
+﻿selected_model,selected_panel,complexity_label,selected_times,mean_effective_complexity,min_effective_complexity,max_effective_complexity
+ElasticNet,full44,nonzero coefficients,5,34.8,26.0,41.0
+ElasticNet,raw_normalized36,nonzero coefficients,1,25.0,25.0,25.0
+PCR_Ridge,full44,PCA components,7,17.428571428571427,12.0,20.0
+PLSR,full44,PLS components,1,10.0,10.0,10.0
+Ridge,full44,input coefficients,1,44.0,44.0,44.0

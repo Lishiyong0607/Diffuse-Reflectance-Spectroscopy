@@ -1,0 +1,37 @@
+MODEL DATA GUIDE
+================
+
+model_input_samples.csv  (PUBLIC)
+  The formal 130-participant subject-level model input. Columns are ID, 18
+  wavelengths, Body_temp, and reference Hb in val.
+  Wavelength values are AS7265x channel-response signals in arbitrary units.
+  They were not converted to absolute reflectance by dark/white-reference
+  calibration. This is the only file needed to reproduce the core modelling
+  results (model_prediction.py).
+
+information.xlsx  (RESTRICTED - not in this folder)
+  Participant information and laboratory reference Hb. Used only by
+  audit_raw_data.py to verify HB(g/L) against val. Moved to the private
+  folder 00_restricted_data/ (outside this public package) and is available
+  from the authors on request under the ethics approval.
+
+Raw_Data/  (RESTRICTED - not in this folder)
+  A total of 130 CSV files named by participant ID, 60 rows each with 18
+  wavelength channel-response columns and Body_temp. Used by audit_raw_data.py
+  and analyze_60frame_sequence.py. Moved to 00_restricted_data/ (private);
+  available from the authors on request. The committed outputs under
+  outputs/sequence_quality/ already contain the sequence-quality results.
+
+audit_raw_data.py
+  Read-only audit of IDs, duplicate IDs, required columns, frame counts, finite
+  values, positive spectra, raw spectral means, temperature means, and reference
+  Hb. It writes RAW_DATA_AUDIT.json and does not modify source data. Requires
+  the restricted Raw_Data/ and information.xlsx; run_all.py skips this step in
+  public mode (when those files are absent).
+
+RAW_DATA_AUDIT.json
+  Formal audit result (committed). Model-data integrity and temperature-QC
+  integrity are reported separately. The current data pass both checks
+  (overall_status: PASS); model-input spectral and temperature means reconcile
+  with the raw-frame means within tolerance. Body_temp is a quality-control
+  variable excluded from the prediction features.

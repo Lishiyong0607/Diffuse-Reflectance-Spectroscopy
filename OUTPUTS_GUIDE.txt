@@ -1,0 +1,216 @@
+OUTPUT FILE GUIDE
+=================
+
+This file describes every file generated under the outputs directory by the
+current public analysis workflow. All CSV files use one header row and UTF-8
+encoding with a byte-order mark for compatibility with spreadsheet software.
+
+Every figure listed below is exported in two formats: a PNG at 180 dpi
+(screen/web preview) and a JPG at 600 dpi (print/publication quality) with
+enlarged fonts. Both files share the same base name (e.g., foo.png / foo.jpg).
+
+outputs/model_results/
+----------------------
+analysis_config.json
+  Exact command parameters, input and source-code SHA-256 hashes, sample count,
+  feature-panel definitions, model families, and software versions.
+
+model_results_report.txt
+  Human-readable English summary of the nested analysis, primary performance,
+  selection frequencies, agreement analysis, and deployment fit.
+
+feature_dictionary.csv
+  Name, group, formula, and interpretation of each of the 44 possible engineered
+  spectral features.
+
+feature_panel_definitions.csv
+  Definitions of the source-declared raw18, raw_normalized36, and full44 panels.
+  Panel choice is performed only within inner cross-validation.
+
+feature_values.csv
+  ID, reference Hb, and all 44 engineered feature values for reproducibility.
+  This table is descriptive and is not the deployment-model input format.
+
+outer_fold_results.csv
+  One row per primary outer fit. It records the model family, feature panel,
+  hyperparameters, effective complexity, inner-CV score, and outer-fold metrics
+  selected without using the outer validation targets.
+
+all_model_outer_fold_results.csv
+  One row per model family and outer fit after that model family selected its
+  feature panel and hyperparameters by inner CV.
+
+all_model_panel_outer_fold_results.csv
+  Complete outer-fold results for every model-family and feature-panel
+  combination. These results are descriptive and are not used for selection.
+
+oof_predictions.csv
+  All out-of-fold predictions for the five model-family workflows, the fully
+  nested selected workflow, and the mean baseline.
+
+averaged_oof_predictions.csv
+  One secondary prediction per subject, obtained by averaging the subject's OOF
+  predictions across repeated outer CV. Used for regression and agreement plots.
+
+repeat_metrics.csv
+  R2, MAE, and RMSE calculated from the complete OOF predictions within each
+  repeat and workflow.
+
+model_performance_summary.csv
+  Mean and standard deviation of repeat-level metrics plus secondary metrics
+  calculated from averaged OOF predictions.
+
+model_selection_frequency.csv
+  Number of primary outer fits in which each model family was selected by inner CV.
+
+feature_panel_selection_frequency.csv
+  Number of primary outer fits in which each feature panel was selected by inner CV.
+
+model_panel_selection_frequency.csv
+  Joint model-family and feature-panel selection counts across primary outer fits.
+
+effective_model_complexity.csv
+  Selected latent components, nonzero coefficients, or input-coefficient counts,
+  summarized by model family and feature panel.
+
+oof_wavelength_permutation_importance_by_fold.csv
+  Outer-validation permutation importance for each raw wavelength input, with
+  selected model and panel recorded for every outer fit.
+
+oof_wavelength_permutation_importance_summary.csv
+  Wavelength permutation importance aggregated across outer fits.
+
+oof_spectral_band_permutation_importance_by_fold.csv
+  Grouped outer-validation permutation importance for four source-declared spectral
+  bands. All columns in a band share the same row permutation.
+
+oof_spectral_band_permutation_importance_summary.csv
+  Grouped spectral-band importance aggregated across outer fits.
+
+averaged_oof_bootstrap.csv
+  Subject-bootstrap metrics conditional on the fixed averaged OOF predictions.
+  These intervals do not include model refitting or resplitting uncertainty.
+
+fold_metrics.csv
+  R2, MAE, and RMSE computed from the OOF predictions within every outer fold
+  and repeat for all workflows. This is the finest granularity of the primary
+  performance estimate and is the basis of the distribution and CI summaries.
+
+metric_distribution_summary.csv
+  Distribution (mean, SD, min, median, max, 2.5-97.5 percentiles) of the
+  per-outer-fit metrics for each workflow across all repeats and folds.
+
+between_fit_bootstrap_ci.csv
+  Bootstrap of the mean of the observed outer-fit metrics within each workflow.
+  It reflects between-outer-fit (resplitting and refitting) variability of the
+  observed estimates; it is not an estimate of external generalization.
+
+deployment_refit_bootstrap.csv
+  Distribution of R2, MAE, and RMSE from a refitting bootstrap: the deployment
+  pipeline (model, panel, and hyperparameters fixed by inner CV) is refitted on
+  subject-bootstrap resamples and scored on the subjects absent from each
+  resample (out-of-bag). Includes refitting and resampling uncertainty for the
+  fixed deployment specification only; it does not include model/panel
+  selection uncertainty.
+
+scatter_regression_statistics.csv
+  Linear regression equation, Pearson correlation, p value, and linear R2 for
+  averaged OOF predictions versus reference Hb.
+
+bland_altman_statistics.csv
+  Bias, standard deviation of differences, limits of agreement, and proportional-
+  bias regression for averaged OOF predictions versus reference Hb.
+
+deployment_model.joblib
+  Full fitted deployment pipeline. It accepts a pandas DataFrame containing the
+  18 named wavelength columns and performs feature generation internally.
+
+deployment_model_metadata.json
+  Deployment model family, selected feature panel, hyperparameters, scores, and
+  the exact 18-column raw input contract.
+
+deployment_training_predictions.csv
+  Full-data re-substitution predictions from the deployment model. These values
+  are diagnostic only and must not be reported as generalization performance.
+
+model_performance_and_selection.png
+  Model-family performance and inner-CV model/panel selection frequencies.
+
+oof_scatter_regression.png
+  Averaged OOF predictions versus reference Hb with identity line, fitted line,
+  regression equation, and Pearson correlation.
+
+bland_altman.png
+  Bland-Altman plot for averaged OOF predictions and reference Hb.
+
+oof_permutation_importance.png
+  Wavelength-level and grouped spectral-band outer-validation permutation
+  importance. Importance indicates predictive dependence, not causality.
+
+repeat_fold_metric_distribution.png
+  Box-and-mean plot of the per-outer-fit R2, MAE, and RMSE for every workflow,
+  highlighting the nested-selection column and the spread across outer fits.
+
+outputs/sequence_quality/
+-------------------------
+analysis_config.json
+  Sequence-analysis parameters, model-input hash, script hash, and SHA-256 hash
+  of every raw frame file.
+
+60frame_quality_report.txt
+  Human-readable English report of within-placement temporal stability,
+  raw-mean reconciliation, temperature warnings, and aggregation sensitivity.
+
+frame_quality_channel_subject.csv
+  Detailed stability statistics for every subject and wavelength.
+
+frame_quality_subject_summary.csv
+  Subject-level summaries, temperature statistics, and descriptive review flags.
+
+frame_quality_wavelength_summary.csv
+  Wavelength-level summaries across subjects.
+
+raw_mean_reconciliation.csv
+  Variable-level comparison between saved sample means and means recomputed from
+  the raw frame files.
+
+raw_mean_reconciliation_by_subject.csv
+  Subject-level spectral and temperature differences between saved and recomputed
+  means, with explicit tolerance flags.
+
+aggregation_value_sensitivity.csv
+  Relative differences between arithmetic mean aggregation and median, 10%
+  trimmed mean, and Huber location aggregation.
+
+sample_spectra_mean.csv
+sample_spectra_median.csv
+sample_spectra_trim10.csv
+sample_spectra_huber.csv
+  Subject-level 18-channel spectra generated by the four aggregation methods.
+
+frame_quality_by_wavelength.png
+  Median and 95th-percentile CV and start-end change by wavelength.
+
+frame_cv_heatmap.png
+  Subject-by-wavelength heatmap of within-placement coefficients of variation.
+
+frame_sequence_examples.png
+  Normalized frame trajectories for representative or high-variation subjects.
+
+hb_groups_spectra.png / hb_groups_spectra.jpg
+  Mean 18-channel sample-level spectra by hemoglobin group (low <128 g/L,
+  mid 128-142 g/L, high >142 g/L), mean +/- SE; PNG at 180 dpi, JPG at 600 dpi
+  with enlarged fonts. Generated by make_group_spectra.py (Supplementary Fig. S1).
+
+hb_group_spectra_stats.csv
+  Per-group mean and standard error per wavelength used to draw the group-spectra
+  figure.
+
+frame_third_drift_stats.csv
+  First-20 vs last-20-frame drift statistics (per-subject-channel max drift and
+  the fraction of subjects with any channel >5%). Requires the restricted raw
+  frames; make_group_spectra.py skips it in public mode.
+
+outputs/predictions.csv
+----------------------
+Default output of predict_hb.py. It contains ID or row_index and predicted Hb in g/L.

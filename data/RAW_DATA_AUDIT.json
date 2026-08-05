@@ -1,0 +1,33 @@
+{
+  "overall_status": "PASS",
+  "model_data_passed": true,
+  "temperature_qc_passed": true,
+  "raw_file_count": 130,
+  "expected_rows_per_file": 60,
+  "duplicate_raw_ids": [],
+  "files_with_unexpected_row_count": {},
+  "files_with_column_mismatch": [],
+  "files_with_nonfinite_values": [],
+  "files_with_nonpositive_spectral_values": [],
+  "raw_ids_equal_model_ids": true,
+  "raw_ids_equal_information_ids": true,
+  "model_row_count": 130,
+  "model_unique_id_count": 130,
+  "model_nonfinite_columns": [],
+  "model_has_nonpositive_spectra": false,
+  "information_row_count": 130,
+  "information_unique_id_count": 130,
+  "information_hb_is_finite": true,
+  "maximum_spectral_mean_vs_model_input_difference": 1.8189894035458565e-12,
+  "files_exceeding_spectral_mean_tolerance": [],
+  "maximum_temperature_mean_vs_model_input_difference": 7.105427357601002e-15,
+  "files_exceeding_temperature_mean_tolerance": [],
+  "temperature_role": "quality-control variable; excluded from prediction features",
+  "incomplete_hb_merge_ids": [],
+  "maximum_information_hb_vs_val_difference": 0.0,
+  "input_sha256": {
+    "model_input": "1510c7f7628a0ac3cdc18b67ae50f66f3bc81ff49140b12c47482a035cc79558",
+    "information": "b6dadc11d690a1955dd32cb17ddc5b80fb8888849585584f5e15fbbfd8c971ec"
+  },
+  "warnings": []
+}

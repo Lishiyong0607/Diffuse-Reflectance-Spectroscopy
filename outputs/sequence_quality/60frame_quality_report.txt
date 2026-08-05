@@ -1,0 +1,41 @@
+Raw frame sequence quality report
+=================================
+Subjects: 130
+Frames per subject: 60
+Channel-subject combinations: 2340
+
+This report evaluates temporal stability within one finger placement. It does not represent independent repositioning, inter-operator, or between-day repeatability.
+Descriptive review flags were not used to remove samples and did not use reference Hb or model residuals.
+
+Overall results
+---------------
+Median channel-subject CV: 2.0428%
+95th percentile channel-subject CV: 8.0852%
+Median absolute first-last 10-frame change: 3.9495%
+95th percentile absolute first-last 10-frame change: 17.6337%
+Overall robust outlier-frame fraction: 0.004138
+Subjects with at least one channel CV > 5%: 59/130
+Subjects with at least one absolute start-end change > 5%: 122/130
+Subjects with at least one channel outlier fraction > 5%: 19/130
+Subjects with at least one duplicated 18-channel frame: 0/130
+
+Raw-mean reconciliation
+-----------------------
+Maximum absolute difference across 18 spectral channels: 1.81898940355e-12
+Maximum relative difference across 18 spectral channels: 2.51243299727e-14%
+Maximum Body_temp absolute difference: 7.1054273576e-15 degC
+IDs with a Body_temp mismatch: none
+Raw-frame subject mean Body_temp: 33.9604 +/- 1.7915 degC; range 27.1197 to 36.2077 degC
+Body temperature is a quality-control covariate and is excluded from model features. A temperature mismatch therefore does not alter Hb predictions, but it remains a data-integrity warning.
+
+Robust aggregation relative to the arithmetic mean
+--------------------------------------------------
+aggregation  median_absolute_relative_difference_pct  p95_absolute_relative_difference_pct  max_absolute_relative_difference_pct  median_signed_relative_difference_pct
+     median                                 0.240820                              1.934056                             12.440086                              -0.052482
+     trim10                                 0.082340                              0.516812                              4.315567                              -0.022780
+      huber                                 0.038871                              0.589286                              6.464695                              -0.002301
+
+Interpretation boundary
+-----------------------
+Differences among the mean, median, 10% trimmed mean, and Huber location describe numerical sensitivity only and were not used to choose the primary model.
+Independent repositioning, different operators, and different acquisition days were not measured; ICC and repeatability coefficients are therefore not reported.

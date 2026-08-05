@@ -1,0 +1,52 @@
+02_model_prediction VERIFIED ENVIRONMENT
+========================================
+
+Python
+------
+Python 3.12.13
+
+Verified dependencies
+---------------------
+numpy==2.4.6
+pandas==3.0.1
+scipy==1.17.1
+scikit-learn==1.9.0
+matplotlib==3.10.8
+joblib==1.5.1
+openpyxl==3.0.10
+
+Complete workflow
+-----------------
+python run_all.py
+
+Public mode note
+----------------
+The raw-data audit and 60-frame sequence-quality steps require the restricted
+per-subject raw data (data/Raw_Data/ and data/information.xlsx), which are NOT
+part of this public package (available from the authors on request under the
+ethics approval). When those files are absent, run_all.py skips these two steps
+with a notice and uses the committed outputs; the core nested model analysis
+(data/model_input_samples.csv) still runs and is fully reproducible.
+
+Default model parameters
+------------------------
+Outer folds: 5
+Inner folds: 4
+Repeats: 3
+Random seed: 42
+Bootstrap iterations: 2000
+Permutation repeats per outer fit: 5
+Refitting bootstrap iterations: 500
+n_jobs: -1
+error_score: raise
+
+Formal inputs and outputs
+-------------------------
+Model input (PUBLIC): data/model_input_samples.csv
+Raw frames (RESTRICTED): data/Raw_Data/ (private folder 00_restricted_data/)
+Subject information (RESTRICTED): data/information.xlsx (private folder)
+Model outputs: outputs/model_results/
+Sequence outputs: outputs/sequence_quality/
+
+Exact software versions, parameters, and SHA-256 hashes are stored in the
+generated analysis_config.json files.

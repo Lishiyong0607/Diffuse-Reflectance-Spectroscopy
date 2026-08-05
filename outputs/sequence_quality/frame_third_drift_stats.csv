@@ -1,0 +1,2 @@
+window,n_subjects,median_max_drift_pct,mean_max_drift_pct,max_drift_pct,fraction_subjects_any_channel_gt5pct,mean_fraction_channels_gt5pct_per_subject
+first-20 vs last-20 frames,130,8.076311315483274,12.210152621856214,60.28101040978646,0.8461538461538461,0.3042735042735043

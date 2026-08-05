@@ -1,0 +1,6 @@
+﻿selected_model,selected_panel,selected_times
+ElasticNet,full44,5
+ElasticNet,raw_normalized36,1
+PCR_Ridge,full44,7
+PLSR,full44,1
+Ridge,full44,1
